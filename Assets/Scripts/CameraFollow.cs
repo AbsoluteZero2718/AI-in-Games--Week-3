@@ -3,10 +3,12 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public GameObject player;
+    public GameObject AIEnemy;
 
     void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player");
+        AIEnemy = GameObject.FindGameObjectWithTag("Enemy");
     }
 
     void Update()

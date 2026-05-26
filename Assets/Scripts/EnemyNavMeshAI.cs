@@ -7,7 +7,8 @@ public class EnemyNavMeshAI : MonoBehaviour
     {
         Idle,
         Patrol,
-        Chase
+        Chase,
+        Attack
     }
 
     [Header("References")]
@@ -17,6 +18,7 @@ public class EnemyNavMeshAI : MonoBehaviour
     [Header("Detection")]
     [SerializeField] private float chaseRange = 10f;
     [SerializeField] private float loseRange = 16f;
+    [SerializeField] private float attackRange = 0.01f;
 
     [Header("Movement")]
     [SerializeField] float walkSpeed = 2f;
@@ -83,6 +85,9 @@ public class EnemyNavMeshAI : MonoBehaviour
             case EnemyStates.Chase:
                 UpdateChase();
                 break;
+            case EnemyStates.Attack:
+                UpdateAttack();
+                break;
         }
 
         UpdateAnimations();
@@ -126,6 +131,9 @@ public class EnemyNavMeshAI : MonoBehaviour
                 break;
             case EnemyStates.Chase:
                 EnterChase();
+                break;
+            case EnemyStates.Attack:
+                EnterAttack();
                 break;
         }
     }
@@ -199,7 +207,7 @@ public class EnemyNavMeshAI : MonoBehaviour
     {
         _agent.isStopped = true; // prevents nav mesh agent from moving
         _agent.ResetPath(); // clears the current path
-        waitTimer = 0; // clears the timer
+        waitTimer = 0f; // clears the timer
     }
     private void UpdateIdle()
     {
@@ -275,6 +283,31 @@ public class EnemyNavMeshAI : MonoBehaviour
         }
     }
 
+    private void EnterAttack()
+    {
+        _agent.isStopped = true;
+        _agent.ResetPath();
+        waitTimer = 0f;
+    }
+
+    private void UpdateAttack()
+    {
+        float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+
+        if (distanceToPlayer <= attackRange)
+        {
+            _agent.isStopped = true;
+            ChangeState(EnemyStates.Attack);
+            
+        }
+        else
+        {
+            _agent.isStopped = false;
+            _agent.ResetPath();
+        }
+
+    }
+
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
@@ -282,6 +315,9 @@ public class EnemyNavMeshAI : MonoBehaviour
 
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(transform.position, loseRange);
+
+        Gizmos.color = Color.blue;
+        Gizmos.DrawWireSphere(transform.position, attackRange);
     }
 
     private void UpdateAnimations()
